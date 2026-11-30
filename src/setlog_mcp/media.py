@@ -45,8 +45,15 @@ def _iter_messages(collection_id: str, start_ms: int, end_ms: int, cap: int, tok
     seen = 0
     while seen < cap:
         limit = min(PAGE_SIZE, cap - seen)
-        query = {"limit": limit, "beforeTimestamp": end_ms} if not cursor else {"limit": limit, "cursor": cursor}
-        path = "chat/" + urllib.parse.quote(collection_id, safe="") + "/messages?" + urllib.parse.urlencode(query)
+        query = (
+            {"limit": limit, "beforeTimestamp": end_ms} if not cursor else {"limit": limit, "cursor": cursor}
+        )
+        path = (
+            "chat/"
+            + urllib.parse.quote(collection_id, safe="")
+            + "/messages?"
+            + urllib.parse.urlencode(query)
+        )
         response = client.api("GET", path, token=token)
         messages = response.get("messages")
         if not isinstance(messages, list):
@@ -133,8 +140,20 @@ def _remux(source: Path, destination: Path) -> bool:
     if not ffmpeg:
         return False
     result = subprocess.run(
-        [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-         "-c", "copy", "-movflags", "+faststart", str(destination)],
+        [
+            ffmpeg,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(source),
+            "-c",
+            "copy",
+            "-movflags",
+            "+faststart",
+            str(destination),
+        ],
         capture_output=True,
     )
     return result.returncode == 0 and destination.is_file() and destination.stat().st_size > 0
@@ -177,7 +196,9 @@ def save_log_media(
                 names[str(uid)] = str(profile["name"])
 
     if start_date:
-        start_ms, end_ms = history.date_bounds(start_date, end_date or start_date, timezone_name, day_start_hour)
+        start_ms, end_ms = history.date_bounds(
+            start_date, end_date or start_date, timezone_name, day_start_hour
+        )
     else:
         start_ms, end_ms = 0, int(time.time() * 1000) + 1
 
